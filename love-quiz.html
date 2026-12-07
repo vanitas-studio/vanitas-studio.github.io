@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>你是哪种恋爱类型？</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; color: #fff; overflow-x: hidden;
+    background: linear-gradient(165deg, #2b1055 0%, #7597de 130%);
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  .bg-hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .bg-hearts span { position: absolute; bottom: -40px; opacity: 0; animation: floatUp linear infinite; }
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    12% { opacity: .5; }
+    100% { transform: translateY(-110vh) rotate(40deg); opacity: 0; }
+  }
+  .wrap { width: min(94vw, 520px); padding: 34px 0 46px; position: relative; z-index: 1; }
+  .card {
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(10px); border-radius: 22px; padding: 30px 24px;
+    box-shadow: 0 24px 60px rgba(10, 4, 40, .35);
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } }
+  .emoji-big { font-size: 54px; text-align: center; }
+  h1 { text-align: center; font-size: 28px; margin: 14px 0 10px; letter-spacing: .04em; }
+  .desc { text-align: center; color: #e6e2ff; font-size: 15px; line-height: 1.8; }
+  .start-btn, .again-btn {
+    display: block; margin: 26px auto 4px; border: none; cursor: pointer;
+    background: linear-gradient(90deg, #ff5d7a, #ff9d5c); color: #fff;
+    font-size: 17px; font-weight: 700; padding: 14px 42px; border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(255,93,122,.4); font-family: inherit;
+    transition: transform .15s;
+  }
+  .start-btn:active, .again-btn:active { transform: scale(.95); }
+  .progress { height: 8px; background: rgba(255,255,255,.18); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5d7a, #ffd76e); border-radius: 99px; transition: width .3s ease; }
+  .qcount { font-size: 13px; color: #cfc8ff; margin-bottom: 14px; }
+  .question { font-size: 20px; font-weight: 700; line-height: 1.55; margin-bottom: 20px; }
+  .opt {
+    display: block; width: 100%; text-align: left; margin-bottom: 12px; cursor: pointer;
+    background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.25); color: #fff;
+    border-radius: 14px; padding: 14px 16px; font-size: 15.5px; line-height: 1.5; font-family: inherit;
+    transition: background .15s, transform .12s, border-color .15s;
+  }
+  .opt:hover { background: rgba(255,255,255,.22); }
+  .opt:active { transform: scale(.98); }
+  .opt.picked { background: linear-gradient(90deg, rgba(255,93,122,.75), rgba(255,157,92,.75)); border-color: transparent; }
+  .result-emoji { font-size: 64px; text-align: center; }
+  .result-type {
+    text-align: center; font-size: 30px; font-weight: 800; margin: 10px 0 4px;
+    background: linear-gradient(90deg, #ffd76e, #ff5d7a); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .result-tag { text-align: center; color: #e6e2ff; font-size: 14px; margin-bottom: 18px; }
+  .result-body { font-size: 15.5px; line-height: 1.95; color: #f2efff; }
+  .result-block { background: rgba(255,255,255,.09); border-radius: 14px; padding: 14px 16px; margin-top: 12px; font-size: 14.5px; line-height: 1.8; }
+  .result-block b { color: #ffd76e; }
+  .share-line {
+    margin-top: 18px; text-align: center; font-size: 13.5px; color: #cfc8ff; line-height: 1.8;
+    border-top: 1px dashed rgba(255,255,255,.3); padding-top: 16px;
+  }
+  .burst-heart { position: fixed; z-index: 9; pointer-events: none; animation: burst 1.1s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.4) rotate(50deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="bg-hearts" id="bgHearts"></div>
+
+<div class="wrap">
+  <div class="card">
+    <!-- 开始页 -->
+    <div class="screen active" id="startScreen">
+      <div class="emoji-big">💘</div>
+      <h1>你是哪种恋爱类型？</h1>
+      <p class="desc">10 道小题，凭直觉选，别想太多。<br>测测你在爱情里到底是什么画风——<br>热烈直球？温柔守护？还是惊喜制造机？</p>
+      <button class="start-btn" id="startBtn">开始测试</button>
+      <p class="desc" style="margin-top:14px;font-size:13px;opacity:.75">测完把结果发给那个 TA，看看配不配 ♥</p>
+    </div>
+
+    <!-- 答题页 -->
+    <div class="screen" id="quizScreen">
+      <div class="progress"><i id="bar"></i></div>
+      <div class="qcount" id="qcount"></div>
+      <div class="question" id="qtext"></div>
+      <div id="opts"></div>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="screen" id="resultScreen">
+      <div class="result-emoji" id="rEmoji"></div>
+      <div class="result-type" id="rType"></div>
+      <div class="result-tag" id="rTag"></div>
+      <div class="result-body" id="rBody"></div>
+      <div class="result-block" id="rGood"></div>
+      <div class="result-block" id="rBad"></div>
+      <div class="result-block" id="rMatch"></div>
+      <div class="share-line" id="rShare"></div>
+      <button class="again-btn" id="againBtn">再测一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 类型：A 热烈直球 / B 温柔守护 / C 自由浪漫 / D 理性靠谱 */
+const QUESTIONS = [
+  { q: '喜欢上一个人，你的第一反应是？', opts: [
+    ['找机会直接表白，憋着太难受', 'A'],
+    ['先默默对 TA 好，等 TA 发现', 'B'],
+    ['制造偶遇和惊喜，让故事自己发生', 'C'],
+    ['先观察合不合适，再认真推进', 'D'] ] },
+  { q: '约会时你更想去哪里？', opts: [
+    ['热闹的夜市，边吃边逛边笑', 'A'],
+    ['安静的咖啡馆，慢慢聊天', 'B'],
+    ['没去过的新地方，探险式约会', 'C'],
+    ['提前订好的餐厅，不慌不忙', 'D'] ] },
+  { q: 'TA 生病了，你会怎么做？', opts: [
+    ['立刻冲过去，陪着就是最要紧的', 'A'],
+    ['煮粥买药，照顾得无微不至', 'B'],
+    ['讲笑话逗 TA 开心，病好得快', 'C'],
+    ['查好哪家医院好，直接安排就诊', 'D'] ] },
+  { q: '吵架了，你通常会？', opts: [
+    ['当场说开，绝不冷战过夜', 'A'],
+    ['先低头哄人，对错以后再说', 'B'],
+    ['买个小礼物，用惊喜翻篇', 'C'],
+    ['等双方冷静，坐下来讲道理', 'D'] ] },
+  { q: '你最想收到哪种礼物？', opts: [
+    ['当众送的花，要的就是心动感', 'A'],
+    ['亲手做的小东西，费心思的那种', 'B'],
+    ['完全猜不到的惊喜盲盒', 'C'],
+    ['正好缺、正用得上的实用好物', 'D'] ] },
+  { q: '朋友形容你的恋爱状态，最可能是？', opts: [
+    ['“他俩也太甜了，齁得慌”', 'A'],
+    ['“他对对象也太好了吧”', 'B'],
+    ['“天天像在演偶像剧”', 'C'],
+    ['“这俩人过日子真让人羡慕”', 'D'] ] },
+  { q: '纪念日你会怎么过？', opts: [
+    ['大声庆祝，让全世界都知道', 'A'],
+    ['在家做顿饭，温馨就好', 'B'],
+    ['策划一场说走就走的旅行', 'C'],
+    ['提前一个月就订好所有安排', 'D'] ] },
+  { q: 'TA 情绪低落时，你的第一句话是？', opts: [
+    ['“谁欺负你了？我替你出头”', 'A'],
+    ['“我在呢，想哭就哭一会儿”', 'B'],
+    ['“走，带你去吃好吃的”', 'C'],
+    ['“慢慢说，我们一起想办法”', 'D'] ] },
+  { q: '你心中理想的恋爱节奏是？', opts: [
+    ['轰轰烈烈，每天都像热恋期', 'A'],
+    ['细水长流，平淡里全是温柔', 'B'],
+    ['充满新鲜感，永远有下一站', 'C'],
+    ['稳扎稳打，一起奔着未来去', 'D'] ] },
+  { q: '如果爱情是一种天气，你希望是？', opts: [
+    ['盛夏骄阳，热烈滚烫', 'A'],
+    ['春日微风，舒服安心', 'B'],
+    ['夏夜流星，浪漫难测', 'C'],
+    ['秋日晴空，稳定明朗', 'D'] ] }
+];
+
+const RESULTS = {
+  A: { emoji: '🔥', type: '热烈直球型', tag: '爱就大声说，喜欢藏不住',
+    body: '你爱一个人的时候，全世界都能看出来。你的喜欢像夏天的太阳——直接、滚烫、不掺假。开心要分享，心动要表达，你从不玩“猜来猜去”那一套，跟你谈恋爱，永远不用怀疑“TA 到底爱不爱我”。',
+    good: '<b>恋爱优势：</b>真诚热烈，给足对方被坚定选择的感觉，恋爱氛围感拉满。',
+    bad: '<b>小心小缺点：</b>情绪上头时容易冲动，记得偶尔也要听听对方慢慢说。',
+    match: '<b>最配类型：</b>🌙 温柔守护型——你的热烈，正好融化 TA 的内敛。',
+    share: '我是「热烈直球型」🔥 爱就大声说！你是哪种？测完告诉我 ♥' },
+  B: { emoji: '🌙', type: '温柔守护型', tag: '不说爱，但处处都是爱',
+    body: '你不擅长把爱挂在嘴边，却总把它藏在细节里：记得 TA 怕冷、知道 TA 不吃香菜、加班晚归时留一盏灯。你的爱是深夜的一杯热水，是“我到了跟我说一声”。跟你在一起的人，会被岁月慢慢宠成小孩。',
+    good: '<b>恋爱优势：</b>体贴入微、情绪稳定，是让人特别安心的存在。',
+    bad: '<b>小心小缺点：</b>委屈总自己扛，记得爱也要说出口，对方不是每次都能猜到。',
+    match: '<b>最配类型：</b>🔥 热烈直球型——TA 的直白，会替你说出没说出口的爱。',
+    share: '我是「温柔守护型」🌙 不说爱，但处处都是爱。你是哪种？测完告诉我 ♥' },
+  C: { emoji: '🎈', type: '自由浪漫型', tag: '惊喜制造机，恋爱永不无聊',
+    body: '跟你谈恋爱像拆盲盒，永远猜不到下一秒。你脑子里装着一百种让日子发光的办法：临时起意的夜奔、藏在包里的纸条、纪念日从不按套路出牌。你相信爱情最怕的不是吵架，而是无聊——而你，是无聊的天敌。',
+    good: '<b>恋爱优势：</b>新鲜感满格，浪漫细胞发达，平凡日子也能过成节日。',
+    bad: '<b>小心小缺点：</b>偶尔太飘，记得浪漫之外，也给对方一点“稳稳的”感觉。',
+    match: '<b>最配类型：</b>🧭 理性靠谱型——TA 掌舵，你扬帆，刚刚好。',
+    share: '我是「自由浪漫型」🎈 惊喜制造机本机！你是哪种？测完告诉我 ♥' },
+  D: { emoji: '🧭', type: '理性靠谱型', tag: '不说永远，但一直在做',
+    body: '你不是最会说情话的那个，但一定是说到做到的那个。记住重要的日子、规划两个人的未来、难时第一个站出来——你的爱是动词，不是形容词。跟你在一起，安全感不是哄出来的，是一天一天攒出来的。',
+    good: '<b>恋爱优势：</b>可靠、有规划、执行力强，是奔着结婚去的那种选手。',
+    bad: '<b>小心小缺点：</b>偶尔太理性，记得浪漫不用讲道理，一句情话胜过十个方案。',
+    match: '<b>最配类型：</b>🎈 自由浪漫型——TA 给生活加糖，你给生活兜底。',
+    share: '我是「理性靠谱型」🧭 不说永远，但一直在做。你是哪种？测完告诉我 ♥' }
+};
+
+const $ = id => document.getElementById(id);
+let cur = 0, scores = { A: 0, B: 0, C: 0, D: 0 };
+
+/* 背景漂浮爱心 */
+(function () {
+  const box = $('bgHearts');
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement('span');
+    s.textContent = ['💗', '💜', '✨', '💕'][i % 4];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (12 + Math.random() * 16) + 'px';
+    s.style.animationDuration = (9 + Math.random() * 10) + 's';
+    s.style.animationDelay = (Math.random() * 10) + 's';
+    box.appendChild(s);
+  }
+})();
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function renderQ() {
+  const item = QUESTIONS[cur];
+  $('bar').style.width = (cur / QUESTIONS.length * 100) + '%';
+  $('qcount').textContent = '第 ' + (cur + 1) + ' / ' + QUESTIONS.length + ' 题';
+  $('qtext').textContent = item.q;
+  const box = $('opts'); box.innerHTML = '';
+  item.opts.forEach(([text, type]) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = text;
+    b.onclick = () => {
+      b.classList.add('picked');
+      scores[type]++;
+      setTimeout(() => { cur++; cur < QUESTIONS.length ? renderQ() : showResult(); }, 240);
+    };
+    box.appendChild(b);
+  });
+}
+function burstHearts() {
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement('div');
+    h.className = 'burst-heart';
+    h.textContent = ['💗', '💖', '✨', '🎉'][i % 4];
+    h.style.left = '50%'; h.style.top = '38%';
+    h.style.fontSize = (16 + Math.random() * 18) + 'px';
+    h.style.setProperty('--dx', (Math.random() - 0.5) * 320 + 'px');
+    h.style.setProperty('--dy', (Math.random() - 0.7) * 320 + 'px');
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1150);
+  }
+}
+function showResult() {
+  $('bar').style.width = '100%';
+  const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const r = RESULTS[top];
+  $('rEmoji').textContent = r.emoji;
+  $('rType').textContent = r.type;
+  $('rTag').textContent = r.tag;
+  $('rBody').textContent = r.body;
+  $('rGood').innerHTML = r.good;
+  $('rBad').innerHTML = r.bad;
+  $('rMatch').innerHTML = r.match;
+  $('rShare').textContent = '📋 分享文案：' + r.share;
+  show('resultScreen');
+  burstHearts();
+}
+$('startBtn').onclick = () => { cur = 0; scores = { A: 0, B: 0, C: 0, D: 0 }; show('quizScreen'); renderQ(); };
+$('againBtn').onclick = () => { cur = 0; scores = { A: 0, B: 0, C: 0, D: 0 }; show('quizScreen'); renderQ(); };
+</script>
+</body>
+</html>

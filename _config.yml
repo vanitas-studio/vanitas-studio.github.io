@@ -1,0 +1,119 @@
+# ============================================================
+# 在线简历网站 · 中文成品版（基于 modern-resume-theme, MIT 授权）
+# 交付客户时，只需修改本文件里的文字，网站会自动重新生成。
+# 带「示例」字样的内容均为演示占位，交付前请替换为客户真实信息。
+# ============================================================
+
+# Site
+repository: # 客户的仓库名（eg. username/resume），托管到 GitHub 时填写
+
+# Content configuration version
+version: 2
+
+# Personal info（个人信息）
+name: 林晓彤（示例）
+title: 新媒体运营 / 短视频编导
+email: example@mail.com
+phone: 138-XXXX-XXXX
+website: # 个人网站（可选）
+
+# Dark Mode（深色模式：true/false/never）
+darkmode: true
+
+# Social links（社交账号，只填客户有的，其余删掉或留空）
+github_username:
+instagram_username:
+youtube_username:
+linkedin_username:
+
+# About Section（关于我）
+# about_title: 关于我
+about_profile_image: # 头像路径（eg. images/profile.jpg），把照片放进 images 文件夹后填这里
+about_content: |
+  3 年新媒体运营与短视频编导经验（示例），擅长从选题、脚本到剪辑发布的全流程内容生产。
+  主导运营的账号累计涨粉 **12 万+**，单条爆款视频播放量突破 300 万。
+
+  服务过美妆、教育、本地生活三类客户，熟悉抖音、小红书、B 站三平台的内容调性与推荐机制。
+
+content:
+  - title: 项目经历
+    layout: list
+    content:
+      - layout: left
+        border: weak
+        title: 猫 meme 作文系列短视频（示例项目）
+        quote: >
+          模板化短视频栏目：固定场景 + 系列选题，批量稳定更新
+        description: |
+          独立负责选题、文案、剪辑与封面，栏目共更新 40 余期，平均完播率高于账号均值 2 倍，
+          其中 3 条视频播放量破百万，并沉淀出一套可复用的模板化生产流程。
+      - layout: left
+        title: 本地生活探店短视频（示例项目）
+        quote: >
+          为 6 家餐饮门店制作探店短视频与团购挂载内容
+        description: |
+          负责脚本策划与拍摄剪辑，单条最高带来门店团购核销 800+ 单，
+          帮客户把“拍着玩”变成能直接带货的内容资产。
+
+  - title: 工作经历
+    layout: list
+    content:
+      - layout: right
+        title: 某某文化传媒有限公司（示例）
+        sub_title: 短视频编导
+        caption: 2024年6月 - 至今
+        description: |
+          负责 3 个代运营账号的内容全流程：选题会、脚本、拍摄统筹、剪辑审核与数据复盘。
+          任期内账号总粉丝从 2 万增长至 14 万，月均产出视频 60 条。
+      - layout: right
+        title: 某某互联网公司（示例）
+        sub_title: 新媒体运营
+        caption: 2023年3月 - 2024年5月
+        description: |
+          负责公众号与小红书双平台运营，独立完成图文选题与排版，
+          小红书账号 6 个月内粉丝破万，爆款笔记 5 篇。
+
+  - title: 教育背景
+    layout: list
+    content:
+      - layout: top-right
+        title: 某某大学（示例）
+        sub_title: 新闻传播学 本科
+        caption: 2019 - 2023
+        description: |
+          主修新闻学、传播学、纪录片创作。在校期间任校园电视台编导，作品获校级新闻奖。
+
+  - title: 技能与爱好
+    layout: text
+    content: |
+      **专业技能**：Premiere / 剪映专业版（剪辑），Photoshop（封面与海报），文案写作与脚本策划，账号数据复盘。
+
+      **兴趣爱好**：摄影、老电影、城市漫步。相信好的内容来自真实的生活观察。
+
+# Footer
+footer_show_references: true
+references_title: 推荐信可按需提供
+
+# Build settings（构建设置，一般不用改）
+remote_theme: sproogen/modern-resume-theme
+
+sass:
+  sass_dir: _sass
+  style: compressed
+
+plugins:
+ - jekyll-seo-tag
+ - jekyll-remote-theme
+
+exclude : [
+  "Gemfile",
+  "Gemfile.lock",
+  "node_modules",
+  "vendor/bundle/",
+  "vendor/cache/",
+  "vendor/gems/",
+  "vendor/ruby/",
+  "lib/",
+  "scripts/",
+  "docker-compose.yml",
+  ]

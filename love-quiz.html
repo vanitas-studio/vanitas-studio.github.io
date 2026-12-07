@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>你是哪种恋爱类型？</title>
+<title>你是哪种恋爱类型？16 型版</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -46,15 +46,16 @@
   .opt {
     display: block; width: 100%; text-align: left; margin-bottom: 12px; cursor: pointer;
     background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.25); color: #fff;
-    border-radius: 14px; padding: 14px 16px; font-size: 15.5px; line-height: 1.5; font-family: inherit;
+    border-radius: 14px; padding: 15px 16px; font-size: 16px; line-height: 1.5; font-family: inherit;
     transition: background .15s, transform .12s, border-color .15s;
   }
   .opt:hover { background: rgba(255,255,255,.22); }
   .opt:active { transform: scale(.98); }
   .opt.picked { background: linear-gradient(90deg, rgba(255,93,122,.75), rgba(255,157,92,.75)); border-color: transparent; }
   .result-emoji { font-size: 64px; text-align: center; }
+  .result-code { text-align: center; font-size: 13px; letter-spacing: .35em; color: #cfc8ff; margin-top: 6px; }
   .result-type {
-    text-align: center; font-size: 30px; font-weight: 800; margin: 10px 0 4px;
+    text-align: center; font-size: 30px; font-weight: 800; margin: 8px 0 4px;
     background: linear-gradient(90deg, #ffd76e, #ff5d7a); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .result-tag { text-align: center; color: #e6e2ff; font-size: 14px; margin-bottom: 18px; }
@@ -74,16 +75,14 @@
 
 <div class="wrap">
   <div class="card">
-    <!-- 开始页 -->
     <div class="screen active" id="startScreen">
       <div class="emoji-big">💘</div>
       <h1>你是哪种恋爱类型？</h1>
-      <p class="desc">10 道小题，凭直觉选，别想太多。<br>测测你在爱情里到底是什么画风——<br>热烈直球？温柔守护？还是惊喜制造机？</p>
+      <p class="desc">16 道小题，凭直觉选，别想太多。<br>从表达、温度、浪漫、亲密度四个维度，<br>测出你的专属恋爱类型——共 16 种。</p>
       <button class="start-btn" id="startBtn">开始测试</button>
       <p class="desc" style="margin-top:14px;font-size:13px;opacity:.75">测完把结果发给那个 TA，看看配不配 ♥</p>
     </div>
 
-    <!-- 答题页 -->
     <div class="screen" id="quizScreen">
       <div class="progress"><i id="bar"></i></div>
       <div class="qcount" id="qcount"></div>
@@ -91,9 +90,9 @@
       <div id="opts"></div>
     </div>
 
-    <!-- 结果页 -->
     <div class="screen" id="resultScreen">
       <div class="result-emoji" id="rEmoji"></div>
+      <div class="result-code" id="rCode"></div>
       <div class="result-type" id="rType"></div>
       <div class="result-tag" id="rTag"></div>
       <div class="result-body" id="rBody"></div>
@@ -107,91 +106,120 @@
 </div>
 
 <script>
-/* 类型：A 热烈直球 / B 温柔守护 / C 自由浪漫 / D 理性靠谱 */
+/* 四个维度，每题 2 个选项，各指向一端：
+   dim0 表达：E 外放 / I 内敛
+   dim1 温度：F 热烈 / W 温和
+   dim2 取向：R 浪漫 / P 务实
+   dim3 亲密：A 独立 / S 黏人 */
 const QUESTIONS = [
-  { q: '喜欢上一个人，你的第一反应是？', opts: [
-    ['找机会直接表白，憋着太难受', 'A'],
-    ['先默默对 TA 好，等 TA 发现', 'B'],
-    ['制造偶遇和惊喜，让故事自己发生', 'C'],
-    ['先观察合不合适，再认真推进', 'D'] ] },
-  { q: '约会时你更想去哪里？', opts: [
-    ['热闹的夜市，边吃边逛边笑', 'A'],
-    ['安静的咖啡馆，慢慢聊天', 'B'],
-    ['没去过的新地方，探险式约会', 'C'],
-    ['提前订好的餐厅，不慌不忙', 'D'] ] },
-  { q: 'TA 生病了，你会怎么做？', opts: [
-    ['立刻冲过去，陪着就是最要紧的', 'A'],
-    ['煮粥买药，照顾得无微不至', 'B'],
-    ['讲笑话逗 TA 开心，病好得快', 'C'],
-    ['查好哪家医院好，直接安排就诊', 'D'] ] },
-  { q: '吵架了，你通常会？', opts: [
-    ['当场说开，绝不冷战过夜', 'A'],
-    ['先低头哄人，对错以后再说', 'B'],
-    ['买个小礼物，用惊喜翻篇', 'C'],
-    ['等双方冷静，坐下来讲道理', 'D'] ] },
-  { q: '你最想收到哪种礼物？', opts: [
-    ['当众送的花，要的就是心动感', 'A'],
-    ['亲手做的小东西，费心思的那种', 'B'],
-    ['完全猜不到的惊喜盲盒', 'C'],
-    ['正好缺、正用得上的实用好物', 'D'] ] },
-  { q: '朋友形容你的恋爱状态，最可能是？', opts: [
-    ['“他俩也太甜了，齁得慌”', 'A'],
-    ['“他对对象也太好了吧”', 'B'],
-    ['“天天像在演偶像剧”', 'C'],
-    ['“这俩人过日子真让人羡慕”', 'D'] ] },
-  { q: '纪念日你会怎么过？', opts: [
-    ['大声庆祝，让全世界都知道', 'A'],
-    ['在家做顿饭，温馨就好', 'B'],
-    ['策划一场说走就走的旅行', 'C'],
-    ['提前一个月就订好所有安排', 'D'] ] },
-  { q: 'TA 情绪低落时，你的第一句话是？', opts: [
-    ['“谁欺负你了？我替你出头”', 'A'],
-    ['“我在呢，想哭就哭一会儿”', 'B'],
-    ['“走，带你去吃好吃的”', 'C'],
-    ['“慢慢说，我们一起想办法”', 'D'] ] },
-  { q: '你心中理想的恋爱节奏是？', opts: [
-    ['轰轰烈烈，每天都像热恋期', 'A'],
-    ['细水长流，平淡里全是温柔', 'B'],
-    ['充满新鲜感，永远有下一站', 'C'],
-    ['稳扎稳打，一起奔着未来去', 'D'] ] },
-  { q: '如果爱情是一种天气，你希望是？', opts: [
-    ['盛夏骄阳，热烈滚烫', 'A'],
-    ['春日微风，舒服安心', 'B'],
-    ['夏夜流星，浪漫难测', 'C'],
-    ['秋日晴空，稳定明朗', 'D'] ] }
+  { dim: 0, q: '喜欢上一个人，你会？', opts: [['找机会让 TA 知道，憋着太难受', 'E'], ['先藏在心里，慢慢来', 'I']] },
+  { dim: 1, q: '热恋期，你希望的见面频率是？', opts: [['天天见也不腻', 'F'], ['保持舒服的节奏就好', 'W']] },
+  { dim: 2, q: '收到礼物，哪种更打动你？', opts: [['有心意的惊喜，哪怕不贵', 'R'], ['正好用得上的东西', 'P']] },
+  { dim: 3, q: '难过的时候，你更想？', opts: [['自己先消化一会儿', 'A'], ['立刻被抱抱', 'S']] },
+  { dim: 0, q: '朋友聚会上，你通常是？', opts: [['主动活跃气氛的那个', 'E'], ['安静待着，熟人面前才放得开', 'I']] },
+  { dim: 1, q: '你心中的爱情更像哪种火？', opts: [['篝火，越烧越旺', 'F'], ['壁炉，暖暖的就够了', 'W']] },
+  { dim: 2, q: '约会预算有限，你会花在？', opts: [['体验和氛围上，回忆无价', 'R'], ['吃顿好的，更实在', 'P']] },
+  { dim: 3, q: '对方出差一周，你的状态是？', opts: [['正好享受一下独处', 'A'], ['每天都要视频通话', 'S']] },
+  { dim: 0, q: '表达爱意，你更像哪种？', opts: [['说出口，越大声越好', 'E'], ['做出来，行动比话多', 'I']] },
+  { dim: 1, q: '纪念日你想怎么过？', opts: [['大张旗鼓地庆祝', 'F'], ['两个人安安静静地过', 'W']] },
+  { dim: 2, q: '畅想未来，你先想到的是？', opts: [['一起去看更大的世界', 'R'], ['有个安稳温馨的小家', 'P']] },
+  { dim: 3, q: '再亲密的关系，你觉得？', opts: [['也要留一点个人空间', 'A'], ['亲密就该没有秘密', 'S']] },
+  { dim: 0, q: '开心到飞起时，你会？', opts: [['立刻分享给所有人', 'E'], ['自己偷偷乐一会儿', 'I']] },
+  { dim: 1, q: '你能接受的恋爱情绪起伏是？', opts: [['大起大落才真实', 'F'], ['平平稳稳最珍贵', 'W']] },
+  { dim: 2, q: '哪句话更戳你？', opts: [['“我带你去个地方”', 'R'], ['“这事交给我，你别管了”', 'P']] },
+  { dim: 3, q: '理想的周末是？', opts: [['各忙各的，晚上再碰头', 'A'], ['能黏在一起一整天最好', 'S']] }
 ];
 
 const RESULTS = {
-  A: { emoji: '🔥', type: '热烈直球型', tag: '爱就大声说，喜欢藏不住',
-    body: '你爱一个人的时候，全世界都能看出来。你的喜欢像夏天的太阳——直接、滚烫、不掺假。开心要分享，心动要表达，你从不玩“猜来猜去”那一套，跟你谈恋爱，永远不用怀疑“TA 到底爱不爱我”。',
-    good: '<b>恋爱优势：</b>真诚热烈，给足对方被坚定选择的感觉，恋爱氛围感拉满。',
-    bad: '<b>小心小缺点：</b>情绪上头时容易冲动，记得偶尔也要听听对方慢慢说。',
-    match: '<b>最配类型：</b>🌙 温柔守护型——你的热烈，正好融化 TA 的内敛。',
-    share: '我是「热烈直球型」🔥 爱就大声说！你是哪种？测完告诉我 ♥' },
-  B: { emoji: '🌙', type: '温柔守护型', tag: '不说爱，但处处都是爱',
-    body: '你不擅长把爱挂在嘴边，却总把它藏在细节里：记得 TA 怕冷、知道 TA 不吃香菜、加班晚归时留一盏灯。你的爱是深夜的一杯热水，是“我到了跟我说一声”。跟你在一起的人，会被岁月慢慢宠成小孩。',
-    good: '<b>恋爱优势：</b>体贴入微、情绪稳定，是让人特别安心的存在。',
-    bad: '<b>小心小缺点：</b>委屈总自己扛，记得爱也要说出口，对方不是每次都能猜到。',
-    match: '<b>最配类型：</b>🔥 热烈直球型——TA 的直白，会替你说出没说出口的爱。',
-    share: '我是「温柔守护型」🌙 不说爱，但处处都是爱。你是哪种？测完告诉我 ♥' },
-  C: { emoji: '🎈', type: '自由浪漫型', tag: '惊喜制造机，恋爱永不无聊',
-    body: '跟你谈恋爱像拆盲盒，永远猜不到下一秒。你脑子里装着一百种让日子发光的办法：临时起意的夜奔、藏在包里的纸条、纪念日从不按套路出牌。你相信爱情最怕的不是吵架，而是无聊——而你，是无聊的天敌。',
-    good: '<b>恋爱优势：</b>新鲜感满格，浪漫细胞发达，平凡日子也能过成节日。',
-    bad: '<b>小心小缺点：</b>偶尔太飘，记得浪漫之外，也给对方一点“稳稳的”感觉。',
-    match: '<b>最配类型：</b>🧭 理性靠谱型——TA 掌舵，你扬帆，刚刚好。',
-    share: '我是「自由浪漫型」🎈 惊喜制造机本机！你是哪种？测完告诉我 ♥' },
-  D: { emoji: '🧭', type: '理性靠谱型', tag: '不说永远，但一直在做',
-    body: '你不是最会说情话的那个，但一定是说到做到的那个。记住重要的日子、规划两个人的未来、难时第一个站出来——你的爱是动词，不是形容词。跟你在一起，安全感不是哄出来的，是一天一天攒出来的。',
-    good: '<b>恋爱优势：</b>可靠、有规划、执行力强，是奔着结婚去的那种选手。',
-    bad: '<b>小心小缺点：</b>偶尔太理性，记得浪漫不用讲道理，一句情话胜过十个方案。',
-    match: '<b>最配类型：</b>🎈 自由浪漫型——TA 给生活加糖，你给生活兜底。',
-    share: '我是「理性靠谱型」🧭 不说永远，但一直在做。你是哪种？测完告诉我 ♥' }
+  EFRA: { emoji: '🎆', type: '烟花型恋人', tag: '热烈又浪漫，爱得轰轰烈烈',
+    body: '你的爱像烟花，升空就要照亮整片天。大声表白、精心策划的惊喜、说走就走的旅行，你谈恋爱自带 BGM。但你从不黏人查岗，热烈又洒脱，给对方满满的自由。',
+    good: '<b>恋爱优势：</b>氛围感天花板，跟你恋爱像过节，天天有新鲜感。',
+    bad: '<b>小心小缺点：</b>热度来得快，也要记得把日子过稳，别只顾着放烟花。',
+    match: 'IWPS', share: '我是「烟花型恋人」🎆 爱得轰轰烈烈！你是哪种？测完告诉我 ♥' },
+  EFRS: { emoji: '🍯', type: '蜂蜜型恋人', tag: '又甜又黏，热恋期永不结束',
+    body: '你爱起来像蜂蜜，又甜又黏，恨不得 24 小时挂在对方身上。情话张口就来，惊喜一波接一波，还要天天贴贴。跟你在一起，永远不用担心被冷落。',
+    good: '<b>恋爱优势：</b>给足安全感和甜度，对方被你宠得离不开。',
+    bad: '<b>小心小缺点：</b>黏太紧容易让人喘不过气，偶尔也要松一松手。',
+    match: 'IWPA', share: '我是「蜂蜜型恋人」🍯 又甜又黏！你是哪种？测完告诉我 ♥' },
+  EFPA: { emoji: '⚔️', type: '骑士型恋人', tag: '不说情话，专干实事的行动派',
+    body: '你不玩虚的。喜欢就追，承诺就办，对方有事你第一个到场。你的浪漫是修好的水管、深夜接机的车、说到做到的每一件小事，硬朗又可靠。',
+    good: '<b>恋爱优势：</b>执行力拉满，安全感是干出来的，不是说出来的。',
+    bad: '<b>小心小缺点：</b>偶尔也补两句情话吧，对方耳朵也想吃糖。',
+    match: 'IWRS', share: '我是「骑士型恋人」⚔️ 爱都在行动里！你是哪种？测完告诉我 ♥' },
+  EFPS: { emoji: '🛡️', type: '守护骑士型', tag: '热烈可靠，想把你护在身后',
+    body: '你爱得热烈又务实，最大的心愿就是把对方护在身后。会冲锋也会过日子，能表白也能修马桶，还黏人——你的守护是全天候贴身的那种。',
+    good: '<b>恋爱优势：</b>担当满格，被你爱上的人，风雨都有人挡。',
+    bad: '<b>小心小缺点：</b>保护欲别过头，给对方留一点自己飞的空间。',
+    match: 'IWRA', share: '我是「守护骑士型」🛡️ 想护你一辈子！你是哪种？测完告诉我 ♥' },
+  EWRA: { emoji: '🌹', type: '云端诗人型', tag: '温柔浪漫，恋爱像在写诗',
+    body: '你的爱是慢火煨出来的诗。不疾不徐，温温柔柔，却总能在平凡日子里变出浪漫：一段手写的话、一场傍晚的散步、一首只唱给 TA 的歌。',
+    good: '<b>恋爱优势：</b>细腻动人，和你在一起，连空气都是温柔的。',
+    bad: '<b>小心小缺点：</b>太含蓄温吞，有时对方等你的主动等得着急。',
+    match: 'IFPS', share: '我是「云端诗人型」🌹 恋爱像写诗！你是哪种？测完告诉我 ♥' },
+  EWRS: { emoji: '🐰', type: '撒娇高手型', tag: '温柔会撩，黏人得恰到好处',
+    body: '你最懂怎么让人心软。声音软软的，惊喜甜甜的，撒起娇来没人招架得住。你黏人但不闹人，像只小兔子，蹭一蹭就把对方的心蹭化了。',
+    good: '<b>恋爱优势：</b>情商高、会经营，恋爱甜度全靠你拿捏。',
+    bad: '<b>小心小缺点：</b>小心机别用太满，真诚才是必杀技。',
+    match: 'IFPA', share: '我是「撒娇高手型」🐰 黏人得恰到好处！你是哪种？测完告诉我 ♥' },
+  EWPA: { emoji: '🏠', type: '烟火气型恋人', tag: '平平淡淡，才是真',
+    body: '你不追求轰轰烈烈，只想把小日子过好。一蔬一饭、按时回家、互相搭把手——你的爱藏在烟火气里，不喧哗，自有声。跟你在一起，踏实。',
+    good: '<b>恋爱优势：</b>稳定务实，是过日子的满分选手，越处越香。',
+    bad: '<b>小心小缺点：</b>偶尔也制造点小浪漫吧，平淡久了也需要调味。',
+    match: 'IFRS', share: '我是「烟火气型恋人」🏠 平平淡淡才是真！你是哪种？测完告诉我 ♥' },
+  EWPS: { emoji: '🧣', type: '暖宝宝型恋人', tag: '温柔体贴，黏人又懂事',
+    body: '你是行走的暖宝宝：天冷添衣、病时递药、累时抱抱。爱得温和又实在，还黏人，但黏得特别懂事——只在你需要的时候贴上来取暖。',
+    good: '<b>恋爱优势：</b>体贴入微，被你爱的人，冬天都不会冷。',
+    bad: '<b>小心小缺点：</b>别光顾着暖别人，自己的委屈也要说出来。',
+    match: 'IFRA', share: '我是「暖宝宝型恋人」🧣 温柔体贴！你是哪种？测完告诉我 ♥' },
+  IFRA: { emoji: '🌌', type: '深邃浪漫型', tag: '表面平静，内心藏着银河',
+    body: '你不轻易表露心意，可一旦动心，内心就是一片银河。你的浪漫是深夜写下的长信、记住对方随口提过的愿望，然后在某天悄悄实现。',
+    good: '<b>恋爱优势：</b>深情专注，浪漫都用在刀刃上，后劲极大。',
+    bad: '<b>小心小缺点：</b>藏太深容易被误会冷淡，偶尔也要让对方看见你的星光。',
+    match: 'EWPS', share: '我是「深邃浪漫型」🌌 内心藏着银河！你是哪种？测完告诉我 ♥' },
+  IFRS: { emoji: '🌊', type: '深情专一型', tag: '不轻易动心，动心就是一辈子',
+    body: '你的心门很难开，可一旦为谁打开，就是一辈子的事。爱得深、爱得专，还带着点浪漫的执着。黏人是因为在乎，你的深情经得起时间熬。',
+    good: '<b>恋爱优势：</b>专一长情，认定了就是一辈子，安全感爆棚。',
+    bad: '<b>小心小缺点：</b>太投入容易患得患失，记得爱人先爱己。',
+    match: 'EWPA', share: '我是「深情专一型」🌊 动心就是一辈子！你是哪种？测完告诉我 ♥' },
+  IFPA: { emoji: '🔧', type: '实干家型恋人', tag: '闷声干大事，爱都在行动里',
+    body: '你不说漂亮话，但对方的每一件难事，你都默默摆平。爱是接送、是修理、是提前查好的攻略、是银行卡里的安全感。你的深情，全在手上。',
+    good: '<b>恋爱优势：</b>靠谱到发光，跟你过日子，什么都不用愁。',
+    bad: '<b>小心小缺点：</b>偶尔把“辛苦了”和“我爱你”说出口吧，不费电的。',
+    match: 'EWRS', share: '我是「实干家型恋人」🔧 爱都在行动里！你是哪种？测完告诉我 ♥' },
+  IFPS: { emoji: '🐶', type: '忠犬型恋人', tag: '认定了你，就只围着你转',
+    body: '你爱得热烈又实在，还带着点黏人的忠诚：眼里心里都是对方，随叫随到，风雨无阻。不浪漫？不，你的浪漫就是“一辈子只对你一个人好”。',
+    good: '<b>恋爱优势：</b>忠诚满分，陪伴感拉满，永远不会让对方落单。',
+    bad: '<b>小心小缺点：</b>别把全世界只过成一个人，也要有自己的生活。',
+    match: 'EWRA', share: '我是「忠犬型恋人」🐶 只围着你转！你是哪种？测完告诉我 ♥' },
+  IWRA: { emoji: '🌙', type: '月光型恋人', tag: '安静温柔，浪漫藏在细节里',
+    body: '你的爱像月光，不刺眼，却照亮每个夜晚。不吵不闹，温温柔柔，把浪漫藏在一杯热牛奶、一句“到家告诉我”里。安静，却从不缺席。',
+    good: '<b>恋爱优势：</b>情绪稳定、治愈感强，和你在一起特别安心。',
+    bad: '<b>小心小缺点：</b>太安静容易被忽略，喜欢也要让对方知道。',
+    match: 'EFPS', share: '我是「月光型恋人」🌙 安静又温柔！你是哪种？测完告诉我 ♥' },
+  IWRS: { emoji: '🐈', type: '猫系恋人', tag: '高冷外表，黏起人来要命',
+    body: '你表面高冷独立，心里却藏着一只想被撸的小猫。平时爱答不理，黏起人来又软又甜，反差感拉满——被你黏上的人，根本舍不得推开。',
+    good: '<b>恋爱优势：</b>反差魅力无敌，独立又会撒娇，分寸感一流。',
+    bad: '<b>小心小缺点：</b>口是心非容易让人误会，想抱就直说嘛。',
+    match: 'EFPA', share: '我是「猫系恋人」🐈 黏起人来要命！你是哪种？测完告诉我 ♥' },
+  IWPA: { emoji: '🍵', type: '佛系伴侣型', tag: '淡淡的陪伴，长长地久久',
+    body: '你信奉细水长流：不黏不闹、不吵不作，各自安好又彼此陪伴。你的爱像一杯温茶，不烫口，却暖胃。和你在一起，是岁月静好的样子。',
+    good: '<b>恋爱优势：</b>省心又长久，给彼此空间，是最舒服的相处模式。',
+    bad: '<b>小心小缺点：</b>太佛系容易显得不上心，偶尔也要热情一次。',
+    match: 'EFRS', share: '我是「佛系伴侣型」🍵 淡淡的陪伴最长久！你是哪种？测完告诉我 ♥' },
+  IWPS: { emoji: '☁️', type: '棉花糖型恋人', tag: '软软糯糯，抱住就不想撒手',
+    body: '你软乎乎、黏人又温顺，爱的方式就是贴贴抱抱加陪伴。不需要大场面，对方在身边就是最好的日子。被你黏着，是一种甜蜜的“负担”。',
+    good: '<b>恋爱优势：</b>治愈力满格，跟你在一起，烦恼都变软了。',
+    bad: '<b>小心小缺点：</b>别太依赖对方，偶尔也要自己站一站。',
+    match: 'EFRA', share: '我是「棉花糖型恋人」☁️ 抱住就不想撒手！你是哪种？测完告诉我 ♥' }
 };
 
 const $ = id => document.getElementById(id);
-let cur = 0, scores = { A: 0, B: 0, C: 0, D: 0 };
+const DIMS = [['E', 'I'], ['F', 'W'], ['R', 'P'], ['A', 'S']];
+let cur = 0, tally = {};
 
-/* 背景漂浮爱心 */
+function resetTally() { tally = { E: 0, I: 0, F: 0, W: 0, R: 0, P: 0, A: 0, S: 0 }; }
+resetTally();
+
 (function () {
   const box = $('bgHearts');
   for (let i = 0; i < 16; i++) {
@@ -215,12 +243,12 @@ function renderQ() {
   $('qcount').textContent = '第 ' + (cur + 1) + ' / ' + QUESTIONS.length + ' 题';
   $('qtext').textContent = item.q;
   const box = $('opts'); box.innerHTML = '';
-  item.opts.forEach(([text, type]) => {
+  item.opts.forEach(([text, pole]) => {
     const b = document.createElement('button');
     b.className = 'opt'; b.textContent = text;
     b.onclick = () => {
       b.classList.add('picked');
-      scores[type]++;
+      tally[pole]++;
       setTimeout(() => { cur++; cur < QUESTIONS.length ? renderQ() : showResult(); }, 240);
     };
     box.appendChild(b);
@@ -241,21 +269,24 @@ function burstHearts() {
 }
 function showResult() {
   $('bar').style.width = '100%';
-  const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
-  const r = RESULTS[top];
+  const code = DIMS.map(([a, b]) => (tally[a] >= tally[b] ? a : b)).join('');
+  const r = RESULTS[code];
+  const m = RESULTS[r.match];
   $('rEmoji').textContent = r.emoji;
+  $('rCode').textContent = code.split('').join(' · ');
   $('rType').textContent = r.type;
   $('rTag').textContent = r.tag;
   $('rBody').textContent = r.body;
   $('rGood').innerHTML = r.good;
   $('rBad').innerHTML = r.bad;
-  $('rMatch').innerHTML = r.match;
+  $('rMatch').innerHTML = '<b>最配类型：</b>' + m.emoji + ' ' + m.type + '——' + m.tag + '。';
   $('rShare').textContent = '📋 分享文案：' + r.share;
   show('resultScreen');
   burstHearts();
 }
-$('startBtn').onclick = () => { cur = 0; scores = { A: 0, B: 0, C: 0, D: 0 }; show('quizScreen'); renderQ(); };
-$('againBtn').onclick = () => { cur = 0; scores = { A: 0, B: 0, C: 0, D: 0 }; show('quizScreen'); renderQ(); };
+function start() { cur = 0; resetTally(); show('quizScreen'); renderQ(); }
+$('startBtn').onclick = start;
+$('againBtn').onclick = start;
 </script>
 </body>
 </html>
